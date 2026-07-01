@@ -189,6 +189,13 @@ $($(PROJECT_PREFIX)_DEP_LIBS_MODULES):
 $(LIB_DIR):
 	mkdir -p $(LIB_DIR)
 
+ifneq ($(CURDIR),$(PROJECT_ROOT)/src)
+
+$(LIB):
+	$(MAKE) -C $(PROJECT_ROOT)/src
+
+endif
+
 %.o: %.S
 	$(COMPILE) -x assembler-with-cpp -c $< -o $@
 
