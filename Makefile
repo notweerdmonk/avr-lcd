@@ -39,9 +39,6 @@ include $(PROJECT_ROOT)/avr-lcd.mk
 
 all: build-lib build-tests
 
-$(LIB_DIR):
-	mkdir -p $(LIB_DIR)
-
 build-lib: | $(LIB_DIR)
 	$(MAKE) -C $(LIB_SRC_DIR)
 

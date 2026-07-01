@@ -68,9 +68,6 @@ $(OBJECTS): $(DEP_SOURCES) $($(PROJECT_PREFIX)_INCLUDE_HEADERS)
 $(LIB): $(OBJECTS)
 	$(ARCHIVE) $(LIB) $(OBJECTS)
 
-$(LIB_DIR):
-	mkdir -p $(LIB_DIR)
-
 $(LIB_DIR)/$(LIB): $(LIB) | $(LIB_DIR)
 	cp $(LIB) $(LIB_DIR)
 

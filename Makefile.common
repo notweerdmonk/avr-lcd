@@ -186,6 +186,9 @@ endef
 $($(PROJECT_PREFIX)_DEP_LIBS_MODULES):
 	$(BUILD_DEP_LIBS)
 
+$(LIB_DIR):
+	mkdir -p $(LIB_DIR)
+
 %.o: %.S
 	$(COMPILE) -x assembler-with-cpp -c $< -o $@
 
