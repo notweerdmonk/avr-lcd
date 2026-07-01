@@ -136,7 +136,7 @@ endif
 
 endif # !BUILD_HOST
 
-ERROR_REPORTING = -Wall -Wfatal-errors
+ERROR_REPORTING = -Wall -Wextra -Werror -Wfatal-errors
 
 ifeq ($(BUILD_HOST),)
 
