@@ -42,6 +42,7 @@ git submodule update --init --recursive
 
 ```c
 #include <avr_lcd.h>
+#include <util/delay.h>
 
 int main(void) {
     avr_lcd_set_pins(NULL);                             // Use macro-defined pins
@@ -56,7 +57,7 @@ int main(void) {
     avr_lcd_display();
 #endif
     
-    while(1);
+    _delay_ms(1000);
     return 0;
 }
 ```
@@ -84,7 +85,7 @@ avr-gcc -mmcu=atmega328p -Iinclude -Iport your_main.c -L. -llcd -o your_project.
 
 This approach is simpler but you cannot customize the library features at compile time.
 
-**Note:** To enable runtime hardware representation in the precompiled library, build with:
+**Note:** To enable runtime hardware representation and configuration in the precompiled library, build with:
 
 ```bash
 RUNTIMECONF=1 make build-lib
@@ -93,7 +94,7 @@ RUNTIMECONF=1 make build-lib
 Then in your code:
 
 ```c
-#define AVR_LCD_RUNTIME_HW_REPR_SEL
+#define AVR_LCD_RUNTIME_CONFIG
 #include <avr_lcd.h>
 
 avr_lcd_pins_t pins = {
@@ -127,15 +128,40 @@ This approach allows you to customize library features at compile time.
 
 | File | Purpose |
 |------|---------|
-| `include/avr_avr_lcd_config.h` | LCD feature flags (bus mode, buffered mode, display dimensions) |
+| `include/avr_lcd_config.h` | LCD feature flags (bus mode, buffered mode, display dimensions) |
 | `config/config.h` | Project compilation flags (simulation, debug, optimization) |
 
-### Build Flags
+### Compile-Time Configuration
+
+Configure the LCD library using compile-time options. For feature flags, see the next section. Define feature flag macros in `avr_lcd_config.h` or before including `avr_lcd.h`.
+
+### Runtime Configuration
+
+Define `AVR_LCD_RUNTIME_CONFIG` before including `avr_lcd.h`:
+
+```c
+#define AVR_LCD_RUNTIME_CONFIG
+#include <avr_lcd.h>
+
+int main(void) {
+    avr_lcd_pins_t pins = {
+      // pin configuration
+    };
+    avr_lcd_set_pins(&hw);
+    avr_lcd_reset();
+    avr_lcd_setup();
+    // ...
+
+    return 0;
+}
+```
+
+### Build Flags and Variables
 
 Pass these as `make FLAG=value`:
 
-| Flag | Default | Description |
-|------|---------|-------------|
+| Variable | Default | Description |
+|----------|---------|-------------|
 | `DEVICE` | atmega328p | Target AVR device |
 | `CLOCK` | 16000000 | CPU clock frequency in Hz |
 | `DEBUG` | (unset) | Enable debug build |
@@ -187,7 +213,7 @@ make -C tests/target flash              # Build and flash to AVR
 make -C tests/target fuse               # Set AVR fuses
 ```
 
-### Other Build Targets
+### Build Targets (in tests/target)
 
 ```bash
 make clean              # Clean all build artifacts
@@ -195,6 +221,11 @@ make cpp                # Preprocess only (generates .i files)
 make disasm             # Generate disassembly
 make disasmall          # Generate full disassembly
 make size               # Show memory usage
+```
+
+### Help
+
+```bash
 make help               # Show available targets
 ```
 
@@ -818,15 +849,6 @@ avr-lcd/
         |-- main.c              # Test target for simulation
         `-- Makefile
 ```
-
-## Requirements
-
-- avr-gcc toolchain
-- avr-libc
-- simavr (for simulation testing)
-- avrdude (for flashing to hardware)
-- Doxygen (for documentation generation)
-- Git (with submodules)
 
 ## License
 
