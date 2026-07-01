@@ -35,15 +35,15 @@ include $(PROJECT_ROOT)/avr-lcd.mk
 
 INCLUDE_DIRS := $(realpath .)
 
+LIB_NAME = lcd
+LIB = lib$(LIB_NAME).a
+
 include $(PROJECT_ROOT)/Makefile.common
 
 $(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(eval $(call MAKE_DEP_LIB_DIR_VAR,$(d))))
 $(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(eval $(call MAKE_DEP_ROOT_DIR_VAR,$(d))))
 
 -include $(foreach d, $($(PROJECT_PREFIX)_DEP_LIBS_MODULES), $(LIB_DIR)/$(d)/$(d).mk)
-
-LIB_NAME = lcd
-LIB = lib$(LIB_NAME).a
 
 DEP_SOURCES := $(wildcard *.c)
 DEP_OBJECTS = $(DEP_SOURCES:.c=.o)
