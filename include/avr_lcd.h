@@ -210,7 +210,7 @@ void avr_lcd_clear_till(uint8_t n);
 /**
  * @brief Clear current line
  */
-#define AVR_LCD_CLEAR_LINE() avr_lcd_clear_till(AVR_LCD_COLS - avr_lcd_get_cursor().row)
+#define AVR_LCD_CLEAR_LINE() avr_lcd_clear_till(AVR_LCD_COLS - avr_lcd_get_cursor().col)
 
 /**
  * @brief Move cursor to next line
