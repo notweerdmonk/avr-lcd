@@ -1,23 +1,23 @@
 /*
  * avr-lcd - LCD library for AVR microcontrollers.
  * Copyright (C) 2026 notweerdmonk
- * 
+ *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
  * in the Software without restriction, including without limitation the rights
  * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
- * 
+ *
  * The above copyright notice and this permission notice shall be included in
  * all copies or substantial portions of the Software.
- * 
+ *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
  * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE 
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
 */
 
@@ -69,7 +69,7 @@ static struct avr_lcd lcd;
 
 /*****************************************************************************/
 
-/* 
+/*
  * NOTE:
  * Always include hardware specific source after definition of struct lcd.
  */
@@ -124,7 +124,7 @@ void avr_lcd_put_char(char c) {
         lcd.CURX++,
         lcd.row_anchor ? lcd.row_anchor - 1 : lcd.CURY
     );
-  if ((p_pixel->c != c) || lcd.clear) {
+  if (p_pixel->c != c || lcd.clear) {
     p_pixel->c = c;
     p_pixel->is_dirty = true;
   }
@@ -226,8 +226,47 @@ void avr_lcd_set_cursor(uint8_t row, uint8_t col) {
     return;
   }
 
-  if (row < AVR_LCD_ROWS) {
+  /*
+   * row_anchor     -> offset into screen buffer that represents the 0th physical
+   * row on device graphics RAM
+   * r              -> current row index
+   * r + row_anchor -> current logical row
+   *
+   * screen[(r + row_anchor) % NUM_ROWS] = screen[r]
+   */
+  if (
+      row < AVR_LCD_ROWS &&
+      row == (lcd.row_anchor + row) % AVR_LCD_ROWS
+  ) {
+    lcd.update = false;
+
+    /*
+     * NOTE
+     * This loop should run when row (physical screen row) is less than total
+     * number of rows and lcd.row_anchor is not zero
+     *
+     * Also this loop should not run when lcd.row_anchor is not zero and row is
+     * less than total number of rows but the logical screen buffer row is not
+     * equal to the physical screen row
+     */
+    for (
+        uint8_t r = 0;
+        lcd.row_anchor && r < AVR_LCD_ROWS;
+        ++r
+    ) {
+      for (uint8_t c = 0; c < AVR_LCD_COLS; ++c) {
+        char_buffer_t *p1 = &lcd.SCREEN(c, (r + lcd.row_anchor) % AVR_LCD_ROWS);
+        char_buffer_t *p2 = &lcd.SCREEN(c, r);
+        if (p1->c != p2->c) {
+          p1->c = p2->c;
+        }
+        p1->is_dirty = true;
+      }
+    }
+
     lcd.row_anchor = 0;
+
+    lcd.update = false;
   } else {
     lcd.update = false;
 
@@ -235,7 +274,7 @@ void avr_lcd_set_cursor(uint8_t row, uint8_t col) {
     uint8_t prev_row_anchor = lcd.row_anchor;
     lcd.row_anchor = (row + 1) % AVR_LCD_ROWS;
 
-    for (uint8_t r = 0, clear_row = 0; r < AVR_LCD_ROWS; r++) {
+    for (uint8_t r = 0, clear_row = 0; r < AVR_LCD_ROWS; ++r) {
       if (
           (
             lcd.row_anchor > prev_row_anchor &&
@@ -287,8 +326,7 @@ void avr_lcd_clear_till(uint8_t n) {
   cursor_t prev_cursor = lcd.cursor;
 
   while (n--) avr_lcd_put_char(' ');
-  lcd.CURY = prev_cursor.row;
-  lcd.CURX = prev_cursor.col;
+  avr_lcd_set_cursor(prev_cursor.row, prev_cursor.col);
 }
 
 #ifdef AVR_LCD_BUFFERED
