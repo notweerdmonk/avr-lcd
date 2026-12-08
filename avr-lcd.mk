@@ -1,5 +1,7 @@
 export AVR_LCD_DEP_LIBS_MODULES := $(DEP_LIBS_MODULES) avr-portable avr-utils
 
+override CFLAGS += $(DEPS_CFLAGS)
+
 ifeq ($(strip $(AVR_LCD_ROOT_DIR)),)
 AVR_LCD_ROOT_DIR := $(PROJECT_ROOT)
 endif
@@ -11,7 +13,8 @@ endif
 INCLUDE_DIRS := \
 $(foreach d,config include port,$(AVR_LCD_ROOT_DIR)/$(d)) \
 $(foreach d, $(AVR_LCD_DEP_LIBS_MODULES), $(AVR_LCD_LIB_DIR)/$(d)/include) \
-$(foreach d, $(AVR_LCD_DEP_LIBS_MODULES), $(AVR_LCD_LIB_DIR)/$(d)/port)
+$(foreach d, $(AVR_LCD_DEP_LIBS_MODULES), $(AVR_LCD_LIB_DIR)/$(d)/port) \
+$(DEPS_INCLUDE_DIRS)
 
 # This variable is defined at the top-level (project root level) Makefile to
 # include the required upper directories containing header files.

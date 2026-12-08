@@ -138,6 +138,15 @@ endif # !BUILD_HOST
 
 ERROR_REPORTING = -Wall -Wextra -Werror -Wfatal-errors
 
+INCLUDE_DIRS := $(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
+INCLUDE_HEADERS := $(foreach dir, $(abspath $(INCLUDE_DIRS)), $(wildcard $(dir)/*.h))
+INCLUDE := $(foreach i, $(INCLUDE_DIRS), -I$(realpath $(i)))
+
+override CFLAGS += $(INCLUDE)
+override DEPS_CFLAGS += $(INCLUDE)
+
+export DEPS_CFLAGS
+
 ifeq ($(BUILD_HOST),)
 
 # This is needed to place .mmcu at 0x91000
@@ -260,12 +269,6 @@ serial-monitor:
 	#putty -sercfg "8,1,9600,n,N" -serial /dev/ttyACM0
 
 endif # !BUILD_HOST
-
-INCLUDE_DIRS := $(foreach i, $(INCLUDE_DIRS), $(realpath $(i)))
-INCLUDE_HEADERS := $(foreach dir, $(abspath $(INCLUDE_DIRS)), $(wildcard $(dir)/*.h))
-INCLUDE := $(foreach i, $(INCLUDE_DIRS), -I$(realpath $(i)))
-
-override CFLAGS += $(INCLUDE)
 
 help:
 	@echo "=== Build Targets ==="
