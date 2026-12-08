@@ -6,6 +6,7 @@ gdb_history
 *.s
 *.o
 *.a
+*.su
 *.map
 *.gdb
 *.lst
