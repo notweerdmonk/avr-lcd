@@ -184,6 +184,12 @@ bool avr_lcd_ready();
 struct cursor avr_lcd_get_cursor();
 
 /**
+ * @brief Get current screen buffer row anchor position
+ * @return const uint8_t screen buffer row anchor position
+ */
+uint8_t avr_lcd_get_row_anchor();
+
+/**
  * @brief Set cursor position
  * @param row Row number (0-indexed)
  * @param col Column number (0-indexed)

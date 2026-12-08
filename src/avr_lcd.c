@@ -212,6 +212,10 @@ cursor_t avr_lcd_get_cursor() {
   return lcd.cursor;
 }
 
+uint8_t avr_lcd_get_row_anchor() {
+  return lcd.row_anchor;
+}
+
 void avr_lcd_set_cursor(uint8_t row, uint8_t col) {
   lcd.CURX = col < AVR_LCD_COLS ? col : AVR_LCD_COLS - 1;
   lcd.CURY = row < AVR_LCD_ROWS ? row : AVR_LCD_ROWS - 1;
